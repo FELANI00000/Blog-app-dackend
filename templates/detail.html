@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	{% load static %}
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ post.title }}</title>
+	<link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+	<link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet" />
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+<div class="max-w-6xl mx-auto p-4">
+	<a href="{% url 'home' %}" class="inline-block mb-4 px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-900">← Back to Home</a>
+	<div class="flex flex-col md:flex-row gap-8">
+		<!-- Blog Info Left -->
+		<div class="md:w-2/3 w-full">
+			<div class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 mb-6">
+				{% if post.image %}
+					<img src="{{ post.image.url }}" alt="Blog Image" class="w-full h-64 object-cover rounded-lg mb-4" />
+				{% endif %}
+				<h1 class="text-4xl font-bold mb-2 text-gray-900 dark:text-white">{{ post.title }}</h1>
+				<p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Category: {{ post.category.name }} | Created: {{ post.created_at|date:"M d, Y H:i" }}</p>
+				<p class="text-lg text-gray-800 dark:text-gray-200 mb-4">{{ post.content }}</p>
+			</div>
+			<h3 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Similar Posts</h3>
+			<div class="grid gap-4 md:grid-cols-2">
+				{% for spost in similar_posts %}
+					<div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+						<a href="{% url 'detail' spost.id %}" class="text-lg font-bold text-blue-700 dark:text-blue-400 hover:underline">{{ spost.title }}</a>
+						<p class="text-gray-700 dark:text-gray-400 mt-2">{{ spost.content|truncatewords:20 }}</p>
+					</div>
+				{% empty %}
+					<p class="text-gray-500 dark:text-gray-400">No similar posts found.</p>
+				{% endfor %}
+			</div>
+		</div>
+		<!-- Comments & Likes Right -->
+		<div class="md:w-1/3 w-full">
+			<div class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 mb-6">
+				<span class="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold mb-4">Likes: {{ likes }}</span>
+				<form method="post" class="mb-8">
+					{% csrf_token %}
+					<input type="hidden" name="like" value="1">
+					<button type="submit" class="py-2 px-4 text-sm font-semibold text-white bg-pink-600 rounded-lg hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-pink-200 dark:focus:ring-pink-900">Like this post ❤️</button>
+				</form>
+				<h2 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">Comments ({{ comments|length }})</h2>
+				<div class="mb-8">
+					{% for comment in comments %}
+						<div class="mb-4 p-4 bg-gray-100 dark:bg-gray-700 rounded-lg">
+							<span class="text-xs text-gray-500 dark:text-gray-400">{{ comment.created_at|date:"M d, Y H:i" }}</span>
+							<p class="mt-1 text-gray-800 dark:text-gray-200">{{ comment.text }}</p>
+						</div>
+					{% empty %}
+						<p class="text-gray-500 dark:text-gray-400">No comments yet.</p>
+					{% endfor %}
+				</div>
+				<h3 class="text-xl font-semibold mb-2 text-gray-900 dark:text-white">Add a Comment</h3>
+				<form method="post" class="mb-4">
+					{% csrf_token %}
+					<textarea name="content" rows="3" class="w-full px-3 py-2 text-sm text-gray-900 bg-gray-100 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200 dark:bg-gray-700 dark:text-white dark:border-gray-600 dark:focus:ring-blue-900 mb-2" placeholder="Write your comment..." required></textarea>
+					<button type="submit" class="py-2 px-4 text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-900">Post Comment</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+</body>
+</html>
